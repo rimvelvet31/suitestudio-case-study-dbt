@@ -1,0 +1,76 @@
+version: 2
+
+sources:
+  - name: silver
+    description: "Cleaned and conformed data layer."
+
+    database: suitestudio-case-study
+    schema: silver
+
+    tables:
+      - name: orders
+        description: "Main table for cleaned order transactions."
+        identifier: orders
+
+        columns:
+          - name: order_id
+            description: "Unique order identifier (primary key)"
+            tests:
+              - unique
+              - not_null
+
+          - name: customer_id
+            description: "Unique customer identifier"
+            tests:
+              - not_null
+
+          - name: order_date
+            description: "Date the order was placed (partition key)"
+            tests:
+              - not_null
+
+          - name: status
+            description: "Order status: completed, returned, cancelled, pending"
+            tests:
+              - accepted_values:
+                  values: ['completed', 'returned', 'cancelled', 'pending']
+
+          - name: product_id
+            description: "Product SKU"
+            tests:
+              - not_null
+
+          - name: category
+            description: "Product category (e.g. Cookware, Knives, Bakeware)"
+
+          - name: quantity
+            description: "Number of units ordered"
+            tests:
+              - not_null
+              - dbt_expectations.expect_column_values_to_be_between:
+                  min_value: 1
+
+          - name: unit_price
+            description: "Price per unit at time of order (AUD)"
+            tests:
+              - not_null
+              - dbt_expectations.expect_column_values_to_be_between:
+                  min_value: 0
+
+          - name: discount_amount
+            description: "Total discount applied to the order (AUD)"
+            tests:
+              - not_null
+              - dbt_expectations.expect_column_values_to_be_between:
+                  min_value: 0
+
+          - name: channel
+            description: "Sales channel: online, in-store, marketplace"
+            tests:
+              - accepted_values:
+                  values: ['online', 'in-store', 'marketplace']
+
+          - name: is_first_order
+            description: "TRUE if this is the customer's first-ever order"
+            tests:
+              - not_null

@@ -1,0 +1,59 @@
+version: 2
+
+models:
+  - name: gold_daily_sales_summary
+    description: >
+      A Gold-layer table that aggregates and summarizes sales performance metrics 
+      broken down by date and sales channel. 
+    config:
+      constraints:
+        - type: primary_key
+          columns: [order_date, channel]
+
+    columns:
+      - name: order_date
+        description: "The partition key. Represents the date the order was placed."
+        tests:
+          - not_null
+
+      - name: channel
+        description: "The sales channel: online, in-store, or marketplace."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['online', 'in-store', 'marketplace']
+
+      - name: total_orders
+        description: "The total count of unique orders, including all statuses (completed, returned, cancelled, pending)."
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+      - name: total_revenue
+        description: "Net revenue (Price * Quantity - Discount) excluding cancelled and pending statuses."
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+      - name: total_units_sold
+        description: "The total sum of units (quantity) sold across all orders in this grain."
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+      - name: new_customer_orders
+        description: "The count of orders placed by customers identified as making their first-ever purchase."
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+      - name: return_rate
+        description: "The ratio of returned orders to the sum of completed and returned orders. Value is between 0 and 1."
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 1
